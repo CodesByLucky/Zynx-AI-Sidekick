@@ -1,0 +1,47 @@
+# Non-secret settings only. Secrets (Groq key, Telegram bot token) live in Windows
+# Credential Manager via keyring (service "zynx"). See scripts/set_secrets.py.
+# Copy this file to config.yaml before customizing. Never add credentials here.
+
+owner_telegram_id: 0  # disabled until you pair your own account
+
+brain:
+  cloud: {base_url: "https://api.groq.com/openai/v1", model: "qwen/qwen3.8-27b", backup_model: "openai/gpt-oss-20b"}  # choose models available to your Groq account
+  local: {base_url: "http://127.0.0.1:11434/v1/", model: "llama3.2:3b"}   # not "localhost": on Windows it tries IPv6 ::1 first, ~1-2 s lost per call
+  max_steps: 6                  # cloud agent-loop cap; local path uses 3
+
+# The 3B local model loads fully into GPU memory, so when it fits in free VRAM it needs far less system RAM:
+#   fits in VRAM  -> need min_free_ram_gb_gpu    (measured: it ran fine with 0.8 GB RAM free)
+#   does not fit  -> need min_free_ram_gb        (Ollama spills layers to RAM)
+guard: {min_free_ram_gb: 1.0, min_free_ram_gb_gpu: 0.5, min_free_vram_gb: 2.8, max_gpu_util_pct: 30, require_ac_power: true}
+
+allowed_folders: ["~/Documents", "~/Downloads", "~/Desktop", "~/Pictures"]
+share_folders:   ["~/Documents", "~/Downloads"]
+
+# Uses openWakeWord's pretrained phrase. Custom "hey zynx" models can be trained locally.
+voice: {wakeword: "hey_jarvis", also_accept_hey_jarvis: true, threshold: 0.5, silence_ms: 650, max_command_s: 10, stt_model: "base.en", stt_unload_after_s: 180}
+mascot: {x: 120, y: 120, fps: 10}
+away_minutes: 10                # no keyboard/mouse for this long => replies/approvals also go to the phone
+
+approvals: {expire_s: 300}
+rate_limits: {files_to_phone_per_hour: 10, file_moves_per_task: 20, model_steps_per_task: 6, bulk_threshold: 20, remote_file_ops_per_task: 3}
+resources: {idle_ram_mb_limit: 400, idle_cpu_pct_limit: 3, log_interval_s: 60}
+weather: {default_city: ""}  # set your city before using weather
+
+# Light helper apps (all lazy: nothing is loaded or drawn until used; plain styling, no animation)
+clipboard: {max_items: 50, max_chars: 5000}
+focus: {default_minutes: 50, break_minutes: 10, distracting_apps: ["whatsapp", "spotify", "discord", "steam", "telegram"]}
+night: {strength_pct: 22, color: "#ff8a1f"}
+
+# Speech backends: sapi (built-in Windows voices), piper, or kokoro.
+# Piper and Kokoro require separately downloaded models in data/models/.
+tts: {backend: "sapi", kokoro_voice: "af_heart", kokoro_speed: 1.0, preload: false, piper_voice: "", rate_wpm: 175, unload_after_s: 1800}
+browser: {channel: "msedge", headless: false, idle_close_s: 300, max_steps: 10, snapshot_chars: 3500, download_max_mb: 200}   # own profile in data/browser_profile, never your normal browser profile
+email: {max_list: 10, body_chars: 6000, max_sends_per_hour: 10}   # Gmail API; set up with scripts/setup_gmail.py
+fileserver: {port: 8765, link_minutes: 10, max_active_links: 5, public_url: ""}   # public_url is written by scripts/setup_tailscale.py
+brief: {budget_s: 6, headlines: 3}   # "morning brief" and the 08:00 push: seconds to wait for weather/news, headlines to read
+# File memory is opt-in: set enabled: true and choose explicit roots to index. Supports documents
+# (PDF, Word, PowerPoint, Excel, text, Markdown, CSV), no photos and no OCR. Everything stays on this PC in data/index.db:
+# the text from your files is NEVER sent to a cloud model (the cloud planner only sees names, sizes and folders).
+# The background scan runs only on AC power while you are away and nothing else is running; ac_only: false lifts the AC rule.
+filememory: {enabled: false, roots: [], exclude: [], ac_only: true, scan_minutes: 15}
+memory: {share_with_cloud: false, max_chars: 1500}   # data/memory.md, facts about you that you edit by hand: local model only unless share_with_cloud is true

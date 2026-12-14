@@ -1,0 +1,12 @@
+# Text files are stored with LF on every machine, whatever its core.autocrlf; Windows checkouts get CRLF.
+* text=auto
+
+# Never convert line endings in binary files (test fixtures, models, images, sounds)
+*.pdf binary
+*.png binary
+*.gif binary
+*.ico binary
+*.wav binary
+*.onnx binary
+*.npy binary
+*.npz binary

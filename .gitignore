@@ -1,0 +1,53 @@
+# Local configuration and credentials
+/config.yaml
+.env
+.env.*
+!.env.example
+client_secret*.json
+credentials*.json
+*token*.json
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Private runtime state, models, recordings and browser sessions
+/data/
+/logs/
+/backups/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+
+# Python environments, caches and build outputs
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+junit.xml
+dist/
+build/
+*.egg-info/
+/Zynx.exe
+/Zynx.exe.new
+
+# Machine-specific settings and scratch artifacts
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+brag-output-*/
+
+# Local archives and scratch folders
+*.zip
+*.7z
+/work/
+/outputs/

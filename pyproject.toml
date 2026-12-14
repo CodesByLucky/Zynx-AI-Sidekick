@@ -1,0 +1,92 @@
+# Project metadata and tool settings. Zynx is an app, not a library: nothing here builds or installs it.
+# Dependencies are pinned in requirements.txt (app) and requirements-dev.txt (tests, lint, audit).
+
+[project]
+name = "zynx"
+dynamic = ["version"]
+description = "A Windows desktop assistant with voice, local AI, controlled automation, and optional Telegram access."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+classifiers = [
+    "Private :: Do Not Upload",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3.12",
+]
+
+[tool.setuptools.dynamic]
+version = { attr = "version.__version__" }
+
+# ---------------------------------------------------------------- pytest (was pytest.ini)
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+filterwarnings = ["ignore::DeprecationWarning"]
+addopts = "--strict-markers"
+markers = [
+    "needs_edge: drives a real Microsoft Edge through Playwright (off when CI=true)",
+    "needs_network: reaches a live service on the internet (off when CI=true)",
+    "needs_oww_models: needs openWakeWord's downloaded feature models",
+]
+
+# ---------------------------------------------------------------- coverage
+
+[tool.coverage.run]
+source = ["."]
+branch = true
+omit = ["tests/*", "assets/*", ".venv/*", ".claude/*", "data/*"]
+
+[tool.coverage.report]
+precision = 1
+skip_empty = true
+exclude_also = [
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+]
+
+[tool.coverage.xml]
+output = "coverage.xml"
+
+# ---------------------------------------------------------------- ruff
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+extend-exclude = [".claude", "data", "logs"]
+
+[tool.ruff.format]
+# For new code and deliberate reformatting only: the existing code is not ruff-formatted and CI does not check it.
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
+
+[tool.ruff.lint]
+# Bugs, not style: syntax and import errors, pyflakes, bugbear, asyncio pitfalls, pylint errors (which include
+# invisible bidi / zero-width characters in source), a few security checks that fit this app (no shell, no eval,
+# no unsafe yaml / pickle, no request without a timeout, no bind to 0.0.0.0), and dangling asyncio tasks.
+select = [
+    "E4", "E7", "E9",
+    "F",
+    "W605",
+    "B",
+    "ASYNC",
+    "PLE",
+    "S102", "S104", "S113", "S301", "S307", "S324", "S501", "S506", "S602", "S604", "S605",
+    "RUF006",
+    "PIE794", "PIE796",
+    "PGH005",
+    "T10",
+    "YTT",
+]
+ignore = [
+    "E741",   # names like `l` are fine here
+    "B905",   # zip(strict=...) would change behaviour; add it where a length mismatch is a bug
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Fixtures are imported by name and then shadowed by the test argument (F811). Tests may block in async
+# helpers, open sockets on any address and run shells on purpose.
+"tests/**" = ["F811", "ASYNC", "S"]
+# Owner-run helpers: blocking calls inside their own small event loops are fine.
+"scripts/**" = ["ASYNC"]
