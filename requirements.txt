@@ -43,7 +43,7 @@ kokoro-onnx==0.6.1
 lxml==6.1.3
 ml_dtypes==0.6.0
 more-itertools==11.2.1
-narwhals==2.27.1
+narwhals==2.31.0
 numpy==2.5.4
 nvidia-ml-py==13.615.71
 oauthlib==4.0.1
